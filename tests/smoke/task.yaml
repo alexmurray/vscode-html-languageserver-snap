@@ -1,0 +1,18 @@
+summary: vscode-html-languageserver installs and is usable from the snap
+
+execute: |
+  command -v vscode-html-languageserver | MATCH '^/snap/bin/vscode-html-languageserver$'
+
+  # the server entry point is packaged as expected
+  server_json=/snap/vscode-html-languageserver/current/lib/node_modules/vscode-html-languageserver/package.json
+  test -f /snap/vscode-html-languageserver/current/lib/node_modules/vscode-html-languageserver/out/node/htmlServerMain.js
+
+  # the reported version should be the one the snap was built from, which
+  # adopt-info takes from the packaged server's package.json
+  server_version=$(python3 -c "import json; print(json.load(open('$server_json'))['version'])")
+  version=$(snap list vscode-html-languageserver | awk '$1 == "vscode-html-languageserver" { print $2 }')
+  echo "$version" | MATCH "^${server_version}\$"
+
+  # it needs home to read workspace files, and network for any remote schemas
+  snap connections vscode-html-languageserver | MATCH '^home +vscode-html-languageserver:home +:home '
+  snap connections vscode-html-languageserver | MATCH '^network +vscode-html-languageserver:network +:network '

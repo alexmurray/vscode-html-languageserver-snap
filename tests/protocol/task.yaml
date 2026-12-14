@@ -1,0 +1,4 @@
+summary: vscode-html-languageserver answers LSP requests over stdio
+
+execute: |
+  python3 "$SPREAD_PATH"/tests/lib/lsp-client.py "$WORKSPACE"
